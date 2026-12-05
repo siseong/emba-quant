@@ -23,6 +23,56 @@
 
 [개선 후보 체크리스트](TASKS.md#추가-개선-후보)
 
+### 개선 후보 실험 결과
+
+**코스피 기준 전략의 월 알파 +1.24% 재현.** PBR 필터는 최대 낙폭을 4.15%p 줄였고, 알파는 +1.01%로 낮아졌다. 환율 필터와 가치평가 비교군도 알파 추정치가 기준보다 낮았다. 같은 달 수익률 차이에서 추정한 알파 차이의 95% 신뢰구간은 네 비교 모두 0을 포함했다. [전체 추정치와 신뢰구간](results/korea_improvement_comparison.csv)
+
+| 코스피 전략 · 84개월 | 월 알파(5팩터 고려 후) | 기준 대비 월 알파 차이 | 최대 낙폭 |
+| --- | ---: | ---: | ---: |
+| 기준 전략 | **+1.24%** | 기준 | −23.61% |
+| PBR 필터 · 42개월 비중 축소 | +1.01% | −0.23%p | **−19.45%** |
+| 환율 변동성 필터 · 14개월 비중 축소 | +0.93% | −0.31%p | −23.41% |
+| 분기 신호 + 가치평가 예측 | +0.98% | −0.26%p | −23.41% |
+| 가치평가 예측 단독 | +0.29% | −0.95%p | −19.97% |
+
+가치평가 결합·단독 비교군은 예측치에서 같은 과거 평균 수익률을 빼 비중 신호를 만든다. 각 비교군은 2015–2018년에 같은 목표 변동성으로 배율을 설정한 후 최대 ±1배를 적용했다. 코스피의 예측 R²가 높았던 가치평가 단독의 월 알파는 +0.29%였다. 환율은 FRED의 뉴욕 정오 원·달러 관측치를 사용해 한국 월말 거래일보다 앞선 날짜만 반영했다. [원·달러 환율 DEXKOUS](https://fred.stlouisfed.org/series/DEXKOUS/)
+
+#### 기존 2×3의 종목군별 성과
+
+KIMCHI의 시총 가중 월수익률에 동일한 코스피 매매 비중을 적용했다. 결과는 **종목군별 성과 차이를 탐색한 것**이다. 특히 소형·낮은 장부가/시가 그룹의 월 알파는 +1.74%, 같은 그룹 보유 대비 알파는 +1.52%였다. 여섯 그룹의 결과를 보고 대상을 고르는 경우 별도 평가 기간에서 다시 확인한다. [그룹별 결과와 보유 대비 차이의 신뢰구간](results/korea_size_value_timing.csv) · [KIMCHI Data Library](https://henryquant.shinyapps.io/kimchi/)
+
+| 규모 | 낮은 장부가/시가 | 중간 장부가/시가 | 높은 장부가/시가 |
+| --- | ---: | ---: | ---: |
+| 소형 · 월 알파 | +1.74% | +1.74% | +1.49% |
+| 대형 · 월 알파 | +1.00% | +1.18% | +1.47% |
+
+#### 시총 가중 공시 달력
+
+KIND에서 코스피 잠정실적 공시 2008–2012년 20개 분기를 수집했다. 첫 공시 4,415건 중 3,691건(83.6%)에 공시 전월 말 시총을 연결했다. 공시가 있는 달의 매칭률은 77.3%에서 86.4%로 사전 기준 90%에 미달했다. 매칭된 건으로만 집계하면 1·4·7·10월이 가장 높았다. 정식 전략 비교에는 누락된 과거 종목의 시총이 필요하다. KRX 전종목 시세 조회에서는 로그인 응답을 받았다. [월별 매칭 진단](results/korea_disclosure_cap_calendar_coverage.csv) · [KIND 상세검색](https://kind.krx.co.kr/disclosure/details.do?method=searchDetailsMain) · [KRX 전종목 시세](https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT015)
+
+<details>
+<summary>개선 실험 재실행</summary>
+
+아래의 KRX 총수익률 및 KIMCHI 데이터 준비 명령을 먼저 실행한다. 저장소 루트에서 수업 Python 3.14 가상환경을 사용한다.
+
+```sh
+. ~/emba_quant/.venv/bin/activate
+work=research/guo_2025/generated/improvements
+mkdir -p "$work"
+curl -fsSL 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXKOUS&cosd=2014-10-01&coed=2025-12-31' \
+  -o "$work/fred_dexkous_daily.csv"
+python research/guo_2025/evaluate_korea_improvements.py
+python research/guo_2025/sources/collect_kind_preliminary.py --directory "$work/kind"
+python research/guo_2025/sources/build_disclosure_cap_calendar.py \
+  --filings "$work/kind/kind_preliminary_2008_2012.csv" \
+  --stock-dir data/original/dataguide \
+  --output "$work/korea_disclosure_cap_calendar.csv"
+```
+
+기본 실행은 코스피 비교와 2×3 결과를 만든다. 시총 자료가 보강되면 `evaluate_korea_improvements.py --cap-calendar`에 월별 매칭 결과를 전달해 달력 비교를 추가한다. 프로그램이 20개 학습 분기와 월별 매칭률을 확인한다. 결과 CSV의 수익률과 비율은 소수 단위다.
+
+</details>
+
 ## 재현 및 한국 확장 현황
 
 ### 수익률 패턴 · 표 2·3, OA.D1

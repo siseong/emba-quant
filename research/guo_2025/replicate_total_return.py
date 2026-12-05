@@ -15,6 +15,14 @@ CALIBRATION = slice("2015-01", "2018-12")
 MARKETS = ("KOSPI", "KOSDAQ")
 
 
+def calibrated_weights(component, returns, target_volatility):
+    calibration = (component * returns).loc[CALIBRATION].dropna()
+    if len(calibration) != 48 or calibration.std() <= 0 or not target_volatility > 0:
+        raise ValueError("Incomplete or degenerate position calibration")
+    scale = target_volatility / calibration.std()
+    return component * scale, scale
+
+
 def compare_alpha(market, pair, factors):
     calibrated_target = pair["price"].loc[CALIBRATION].std()
     expected = pd.period_range(*EVALUATION, freq="M")
@@ -23,12 +31,7 @@ def compare_alpha(market, pair, factors):
         forecast = guo.forecasts(returns)
         forecast.index += 1
         component = forecast["pooled_component"]
-        raw_return = component * forecast["next_return"]
-        calibration = raw_return.loc[CALIBRATION].dropna()
-        if len(calibration) != 48 or calibration.std() <= 0:
-            raise ValueError(f"Incomplete or degenerate calibration for {market}, {kind}")
-        scale = calibrated_target / calibration.std()
-        weights = component * scale
+        weights, scale = calibrated_weights(component, forecast["next_return"], calibrated_target)
         position_rules = {"uncapped": weights, "limit_1x": weights.clip(-1, 1)}
         for rule, weight in position_rules.items():
             portfolio = (weight * forecast["next_return"]).rename("gross_return")
@@ -46,27 +49,31 @@ def compare_alpha(market, pair, factors):
                     "market": market, "return_kind": kind, "position_rule": rule,
                     "model": label, "n": int(model.nobs),
                     "alpha_monthly": model.params["const"], "hc1_t": model.tvalues["const"],
-                    "alpha_ci95_low": low, "alpha_ci95_high": high, "calibration_n": len(calibration),
+                    "alpha_ci95_low": low, "alpha_ci95_high": high, "calibration_n": 48,
                     "calibration_scale": scale, "max_abs_weight": held_weight.abs().max(),
                 })
     return records, portfolio_results
+
+
+def portfolio_risk(returns, weights):
+    wealth = (1 + returns).cumprod()
+    drawdown = (wealth / wealth.cummax().clip(lower=1) - 1).min()
+    # Enter from cash at the start of the evaluation window.
+    turnover = weights.diff().abs()
+    turnover.iloc[0] = abs(weights.iloc[0])
+    return {
+        "n": len(returns), "mean_monthly": returns.mean(), "max_drawdown": drawdown,
+        "mean_monthly_turnover": turnover.mean(), "max_abs_weight": weights.abs().max(),
+    }
 
 
 def summarize_risk(monthly):
     records = []
     dimensions = ["market", "return_kind", "position_rule"]
     for keys, sample in monthly.groupby(dimensions, sort=False):
-        returns = sample["gross_return"]
-        weights = sample["weight"]
-        wealth = (1 + returns).cumprod()
-        drawdown = (wealth / wealth.cummax().clip(lower=1) - 1).min()
-        # Enter from cash at the start of the evaluation window.
-        turnover = weights.diff().abs()
-        turnover.iloc[0] = abs(weights.iloc[0])
         records.append({
             **dict(zip(dimensions, keys)), "n": len(sample),
-            "mean_monthly": returns.mean(), "max_drawdown": drawdown,
-            "mean_monthly_turnover": turnover.mean(), "max_abs_weight": weights.abs().max(),
+            **portfolio_risk(sample["gross_return"], sample["weight"]),
         })
     return pd.DataFrame(records)
 
