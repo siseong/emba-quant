@@ -52,21 +52,21 @@ def fx_volatility(path, month_end):
     return result, calibration.quantile(.75)
 
 
-def read_hml_portfolios(path):
+def read_hml_portfolios(path, months=HOLDING_MONTHS):
     columns = ["section", "date", "frequency", "weight", "bucket", "ret"]
     source = pd.read_csv(path, usecols=columns).query("frequency == 'monthly' and weight == 'vw'")
     portfolios = source[source["section"].eq("construction_bucket_returns")].pivot(
         index="date", columns="bucket", values="ret",
     )
     portfolios.index = pd.PeriodIndex(pd.to_datetime(portfolios.index), freq="M")
-    portfolios = portfolios.reindex(index=HOLDING_MONTHS, columns=list(BUCKETS))
+    portfolios = portfolios.reindex(index=months, columns=list(BUCKETS))
     if portfolios.isna().any().any():
         raise ValueError("Incomplete historical HML portfolio coverage")
     # Verify which B/M end of the sort each label represents.
     hml = source[source["section"].eq("returns")].set_index("date")["ret"]
     hml.index = pd.PeriodIndex(pd.to_datetime(hml.index), freq="M")
     constructed = (portfolios["S3"] + portfolios["B3"] - portfolios["S1"] - portfolios["B1"]) / 2
-    np.testing.assert_allclose(constructed, hml.reindex(HOLDING_MONTHS), atol=1e-12)
+    np.testing.assert_allclose(constructed, hml.reindex(months), atol=1e-12)
     return portfolios
 
 

@@ -1,14 +1,14 @@
 # Guo (2025) 시장 타이밍 전략 재현 및 한국 확장
 
-**목표**　Guo의 월말 신호로 코스피·코스닥의 다음 달 수익률을 예측하고, 매매 전략으로 옮겼을 때 팩터와 비용을 고려해도 성과가 남는지 검증한다. 먼저 미국 결과로 구현을 검증하고, 한국에서는 논문의 달력을 고정해 기준 결과를 만든 뒤 한 번에 한 요소씩 바꿔 비교한다. [논문](https://doi.org/10.1093/rfs/hhaf020) · [저자 재현 패키지](https://doi.org/10.7910/DVN/AFOM9J)
+**목표**　Guo의 월말 신호로 코스피·코스닥의 다음 달 수익률을 예측하고, 매매 전략으로 옮겼을 때 5팩터를 고려한 뒤에도 성과가 남는지 검증한다. 먼저 미국 결과로 구현을 검증하고, 한국에서는 논문의 달력을 고정해 기준 결과를 만든 뒤 한 번에 한 요소씩 바꿔 비교한다. [논문](https://doi.org/10.1093/rfs/hhaf020) · [저자 재현 패키지](https://doi.org/10.7910/DVN/AFOM9J)
 
 ## 발표 자료
 
-[발표 초안 PDF · v11, 14장](presentation/guo-korea-emba-draft.pdf)
+[발표 초안 PDF · v12, 15장](presentation/guo-korea-emba-draft.pdf)
 
-미국 재현, 한국 시장 적용, 팩터 조정 전후 성과, 개선 실험 계획을 담았습니다.
+미국 재현, 한국 시장 적용, 5팩터 알파, 코스피 진입 시점과 예측 신호 개선 실험을 담았습니다.
 
-[![발표 슬라이드 1–14쪽 미리보기 · 3열 × 5행](presentation/overview.png)](presentation/overview.png)
+[![발표 슬라이드 1–15쪽 미리보기 · 3열 × 5행](presentation/overview.png)](presentation/overview.png)
 
 ## 한국 시장 개선 후보
 
@@ -50,6 +50,35 @@ KIMCHI의 시총 가중 월수익률에 동일한 코스피 매매 비중을 적
 
 KIND에서 코스피 잠정실적 공시 2008–2012년 20개 분기를 수집했다. 첫 공시 4,415건 중 3,691건(83.6%)에 공시 전월 말 시총을 연결했다. 공시가 있는 달의 매칭률은 77.3%에서 86.4%로 사전 기준 90%에 미달했다. 매칭된 건으로만 집계하면 1·4·7·10월이 가장 높았다. 정식 전략 비교에는 누락된 과거 종목의 시총이 필요하다. KRX 전종목 시세 조회에서는 로그인 응답을 받았다. [월별 매칭 진단](results/korea_disclosure_cap_calendar_coverage.csv) · [KIND 상세검색](https://kind.krx.co.kr/disclosure/details.do?method=searchDetailsMain) · [KRX 전종목 시세](https://data.krx.co.kr/contents/MDC/MDI/outerLoader/index.cmd?screenId=MDCSTAT015)
 
+#### 분기 첫 달의 진입 시점
+
+동일한 코스피 월말 신호와 비중으로 1·4·7·10월의 진입만 늦췄다. KRX 일별 총수익률지수에서 0거래일은 전월 말 종가, 5거래일은 다섯 번째 거래일 종가부터 해당 월 말까지 평가했다. 해당 월의 거래일 수 이상 기다리면 현금으로 보유한다. 총 24개 규칙을 비교했고, 나머지 월은 기존 전략을 적용했다. [전체 진입 일수별 결과](results/korea_entry_delay_grid.csv)
+
+| 2019–2025년 · 84개월 | 월 알파(5팩터 고려 후) | 기준 대비 월 알파 차이 | 월말 기준 최대 낙폭 |
+| --- | ---: | ---: | ---: |
+| 0일 · 기준 | +1.24% | 기준 | −23.61% |
+| 1일 · 평가 구간 알파 최고 | **+1.34%** | +0.10%p | −22.38% |
+| 5일 | +1.25% | +0.01%p | −19.56% |
+| 19일 · 2015–2018년 자료로 선택 | +1.30% | +0.06%p | **−13.38%** |
+| 분기 첫 달 내내 현금 | +1.21% | −0.03%p | −14.20% |
+
+앞선 기간에서 고른 19일 규칙은 이후 84개월에서 낙폭이 작았고, 기준 대비 알파 차이의 95% 신뢰구간은 **−0.56%p에서 +0.69%p**였다. 평가 기간을 보고 고른 1일 규칙의 차이도 신뢰구간에 0을 포함했다. 19일 규칙의 월 알파 자체의 95% 신뢰구간은 **+0.46%에서 +2.15%**다. 시점 선택의 효과는 지수 종가로 가정한 비용 차감 전 결과다.
+
+#### 코스피 예측 신호 개선
+
+두 후보 모두 논문의 분기 첫 달 방향 반전과 확장 표본 회귀를 적용했다. 예측 신호는 월말에 계산하고, 매매는 다음 달에 평가했다. 기존 신호와 두 후보 모두 2015–2018년 가격지수 변동성을 공통 목표로 각 배율을 정하고 ±1배로 제한했다.
+
+- **여섯 종목군 조합** · KIMCHI의 규모 2 × 장부가/시가 3 시총 가중 포트폴리오별로 최근 네 분기 첫 달 수익률을 합산했다. 그룹마다 형성월 이전의 누적 평균과 표준편차로 표준화하고, 여섯 그룹을 동일 가중해 코스피에 대한 단일 예측 신호를 만들었다.
+- **최근 분기 가중** · 동일한 코스피 총수익률 네 개에 최신 순 4:3:2:1을 적용하고, 형성월 이전 누적 평균을 뺐다. 가중치는 비교 전에 고정했다.
+
+| 코스피 예측 신호 | 표본외 R² | 월 알파(5팩터 고려 후) · 즉시 / 19일 대기 | 월말 기준 최대 낙폭 · 즉시 / 19일 대기 |
+| --- | ---: | ---: | ---: |
+| 기준 · 네 분기 동일 가중 | +0.10% | **+1.24% / +1.30%** | **−23.61% / −13.38%** |
+| 여섯 종목군 조합 | **+0.55%** | +0.65% / +0.68% | −35.71% / −32.08% |
+| 최근 분기 가중 | −1.76% | +0.16% / +0.68% | −43.52% / −33.67% |
+
+표본외 R²는 2013–2025년 156개월, 월 알파와 낙폭은 2019–2025년 동일한 84개월에 계산했다. 19일 대기는 1·4·7·10월에만 적용했다. 여섯 그룹 조합은 전체 기간의 예측 오차를 낮췄지만, 이후 84개월의 5팩터 알파는 기준 신호보다 낮았고 낙폭은 컸다. 두 후보 모두 두 진입 방식에서 월 알파의 95% 신뢰구간에 0을 포함했다. 발표는 기준 신호와 19일 진입 지연을 채택한다. [전체 추정치와 신뢰구간](results/korea_signal_improvements.csv)
+
 <details>
 <summary>개선 실험 재실행</summary>
 
@@ -67,6 +96,12 @@ python research/guo_2025/sources/build_disclosure_cap_calendar.py \
   --filings "$work/kind/kind_preliminary_2008_2012.csv" \
   --stock-dir data/original/dataguide \
   --output "$work/korea_disclosure_cap_calendar.csv"
+source_dir=research/guo_2025/generated/sources
+python research/guo_2025/sources/collect_krx_total_return.py \
+  --output "$source_dir/krx_total_return_month_end.csv" \
+  --daily-output "$source_dir/krx_kospi_total_return_daily.csv"
+python research/guo_2025/evaluate_entry_delay.py
+python research/guo_2025/evaluate_signal_improvements.py
 ```
 
 기본 실행은 코스피 비교와 2×3 결과를 만든다. 시총 자료가 보강되면 `evaluate_korea_improvements.py --cap-calendar`에 월별 매칭 결과를 전달해 달력 비교를 추가한다. 프로그램이 20개 학습 분기와 월별 매칭률을 확인한다. 결과 CSV의 수익률과 비율은 소수 단위다.
@@ -211,6 +246,7 @@ python research/guo_2025/replicate_total_return.py
 | [data/](data/) · [DATA.md](DATA.md) | 한국 입력 스냅샷, 출처, 단위, 재수집 명령, 추가 자료의 파일 형식 |
 | [replicate.py](replicate.py) · [replicate_korea.py](replicate_korea.py) · [replicate_robustness.py](replicate_robustness.py) | 미국 대조와 한국 기본·강건성·확장 실험 |
 | [results/](results/) | [표 2](results/table2_pattern.csv), [표 3·5·6·OA.D1](results/robustness_regressions.csv), [표 4 전 방법·전 기간](results/table4_korea.csv), [가상 매매](results/market_timing_gross.csv), [달력 비교](results/calendar_comparison.csv), [미국 신호 비교](results/us_signal_comparison.csv), [KIMCHI 예비 알파](results/korea_alpha_preliminary.csv) |
+| [evaluate_entry_delay.py](evaluate_entry_delay.py) · [evaluate_signal_improvements.py](evaluate_signal_improvements.py) | 분기 첫 달 진입 지연과 예측 신호 개선 실험 |
 | [TASKS.md](TASKS.md) | 완료한 작업과 다음 작업의 체크박스 및 완료 기준 |
 
 상세 월별 결과와 외부 다운로드는 `generated/`에 저장된다. 표 4 CSV의 `all_available_months`는 가치평가 방법까지 포함한 공통 표본이다. `price_methods_full`은 가격수익률만 필요한 다섯 방법의 전체 표본이다. 현재 두 표본의 평가월 수는 같다. (수익률 및 R² 결과 CSV는 소수 단위다.)

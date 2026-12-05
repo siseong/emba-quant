@@ -46,6 +46,7 @@ def index_closes(market, codes):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--daily-output", type=Path, help="Optional trading-day close history")
     args = parser.parse_args()
     daily = pd.DataFrame({market: index_closes(market, codes) for market, codes in INDICES.items()})
     if daily.isna().any().any():
@@ -57,6 +58,9 @@ def main():
         raise ValueError("Incomplete monthly KRX history")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     monthly.to_csv(args.output)
+    if args.daily_output:
+        args.daily_output.parent.mkdir(parents=True, exist_ok=True)
+        daily.drop(columns="month_end_trade_date").to_csv(args.daily_output)
     print(f"{len(daily)} trading dates, {len(monthly)} month-end index levels")
 
 
