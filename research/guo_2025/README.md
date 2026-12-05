@@ -8,7 +8,7 @@
 
 미국 재현, 한국 시장 적용, 팩터 조정 전후 성과, 개선 실험 계획을 담았습니다.
 
-![발표 4쪽 핵심 요약. 기준 전략의 코스피·코스닥 월 알파와 개선 후 결과 입력란](presentation/summary.png)
+[![발표 슬라이드 1–14쪽 미리보기 · 3열 × 5행](presentation/overview.png)](presentation/overview.png)
 
 ## 재현 및 한국 확장 현황
 
