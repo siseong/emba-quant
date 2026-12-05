@@ -6,7 +6,7 @@ import pandas as pd
 from openpyxl import load_workbook
 
 
-def read_market_returns(path):
+def read_daily_closes(path):
     workbook = load_workbook(path, read_only=True, data_only=True)
     try:
         rows = workbook.active.iter_rows(min_row=15, max_col=8, values_only=True)
@@ -18,6 +18,11 @@ def read_market_returns(path):
         workbook.close()
     if not daily.index.is_monotonic_increasing or not daily.index.is_unique:
         raise ValueError("Price index dates must be unique and sorted")
+    return daily
+
+
+def read_market_returns(path):
+    daily = read_daily_closes(path)
     daily["trade_date"] = daily.index
     closes = daily.groupby(daily.index.to_period("M")).last()
     output = closes[["KOSPI", "KOSDAQ"]].pct_change(fill_method=None).loc["1998-01":"2025-12"]

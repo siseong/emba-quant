@@ -32,10 +32,10 @@ FILES = {
 TABLE4_EXPECTED = [0.49, 3.72, 3.60, 3.68, 3.97, 3.77, 3.82, 4.30]
 
 
-def prepare_inputs(directory, filenames=FILES):
+def prepare_inputs(directory, filenames=FILES, *, catalog=FILES):
     directory.mkdir(parents=True, exist_ok=True)
     for filename in filenames:
-        remote_id, checksum = FILES[filename]
+        remote_id, checksum = catalog[filename]
         path = directory / filename
         if path.is_file():
             with path.open("rb") as source:
@@ -199,7 +199,7 @@ def regression_comparison(table, models, expected_path, names):
         metrics = []
         variable = None
         for row in rows:
-            if len(row) != 5:
+            if len(row) != len(models) + 1:
                 continue
             label, *values = [cell.removeprefix('="').removesuffix('"') for cell in row]
             if label in names:

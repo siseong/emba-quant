@@ -2,11 +2,11 @@
 
 | 입력 파일 | 범위와 단위 | 출처 및 처리 |
 | --- | --- | --- |
-| [monthly_price_returns.csv](data/monthly_price_returns.csv) | 1998-01–2025-12, 336개월. 코스피·코스닥 가격수익률은 소수 단위. | DataGuide의 [일별 종가지수 원본](../../data/original/dataguide/kospi_kosdaq_daily_price.xlsx)에서 각 달 마지막 거래일의 종가를 전월 마지막 거래일 종가로 나누고 1을 뺐다. 일별 원본과 종목 파일은 참조 위치에서 관리한다. |
-| [kosis_kospi_valuation.csv](data/kosis_kospi_valuation.csv), [kosis_kosdaq_valuation.csv](data/kosis_kosdaq_valuation.csv) | 2004-01–2025-12. `per`, `pbr`은 배수이고 `dy_pct`는 %. 초기 결측은 빈 필드. | 한국거래소 작성·KOSIS 제공. 코스피 표 S0032·S0033·S0034, 코스닥 표 S0072·S0073·S0074. 공개 가능 시점에 여유를 두기 위해 한 달 늦춰 투입했다. |
-| [dart_preliminary_monthly_counts.csv](data/dart_preliminary_monthly_counts.csv) | 2008–2012년 월별 건수, 총 6,871 기업·달력분기. | DART 잠정실적 공정공시에서 정정을 제외하고 코스피·코스닥 기업별 달력 분기의 첫 해당 공시만 집계했다. 코스피와 코스닥을 합산하고 기업별 가중치는 동일하다. |
-| KIMCHI 월간 팩터 원본 | 시가총액 가중 CSV. 2013-01–2025-12에 필요한 일곱 계열이 모두 있다. 수익률은 소수 단위. | KIMCHI Data Library에서 다운로드. 원본은 `generated/kimchi/`에 저장하며 [다운로드 기록과 SHA-256](results/kimchi_source_manifest.csv)을 제공한다. |
-| 미국 원본 입력과 저자 기대 출력 | Harvard Dataverse v1.0. | 실행 시 공식 배포처에서 내려받고 SHA-256을 확인한다. 한국 실험에서는 미국 신호 비교에만 미국 월별 입력 `strategy.tab`을 사용한다. |
+| [monthly_price_returns.csv](data/monthly_price_returns.csv) | 1998-01\~2025-12, 336개월. 코스피·코스닥 가격수익률은 소수 단위. | DataGuide의 [일별 종가지수 원본](../../data/original/dataguide/kospi_kosdaq_daily_price.xlsx)에서 각 달 마지막 거래일의 종가를 전월 마지막 거래일 종가로 나누고 1을 뺐다. 일별 원본과 종목 파일은 참조 위치에서 관리한다. |
+| [kosis_kospi_valuation.csv](data/kosis_kospi_valuation.csv), [kosis_kosdaq_valuation.csv](data/kosis_kosdaq_valuation.csv) | 2004-01\~2025-12. `per`, `pbr`은 배수이고 `dy_pct`는 %. 초기 결측은 빈 필드. | 한국거래소 작성·KOSIS 제공. 코스피 표 S0032·S0033·S0034, 코스닥 표 S0072·S0073·S0074. 공개 가능 시점에 여유를 두기 위해 한 달 늦춰 투입했다. |
+| [dart_preliminary_monthly_counts.csv](data/dart_preliminary_monthly_counts.csv) | 2008\~2012년 월별 건수, 총 6,871 기업·달력분기. | DART 잠정실적 공정공시에서 정정을 제외하고 코스피·코스닥 기업별 달력 분기의 첫 해당 공시만 집계했다. 코스피와 코스닥을 합산하고 기업별 가중치는 동일하다. |
+| KIMCHI 월간 팩터 원본 | 시가총액 가중 CSV. 2013-01\~2025-12에 필요한 일곱 계열이 모두 있다. 수익률은 소수 단위. | KIMCHI Data Library에서 다운로드. 원본은 `generated/kimchi/`에 저장하며 [다운로드 기록과 SHA-256](results/kimchi_source_manifest.csv)을 제공한다. |
+| 미국 원본 입력과 저자 기대 출력 | Harvard Dataverse v1.0. | 실행 시 공식 배포처에서 내려받고 SHA-256을 확인한다. 한국 예측 확장의 미국 신호에는 `strategy.tab`을 사용한다. 미국 표 5는 패키지의 일별 수익률을 사용한다. 한국 표 5의 일별 수익률은 DataGuide 일별 종가지수에서 계산했다. |
 
 [코스피 가치평가](https://kosis.kr/statHtml/statHtml.do?orgId=343&tblId=DT_343_2010_S0033) · [코스닥 가치평가](https://kosis.kr/statHtml/statHtml.do?orgId=343&tblId=DT_343_2010_S0073) · [DART 공시통합검색](https://dart.fss.or.kr/dsab007/main.do) · [미국 재현 패키지](https://doi.org/10.7910/DVN/AFOM9J)
 
