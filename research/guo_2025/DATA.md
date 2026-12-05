@@ -2,10 +2,10 @@
 
 | 입력 파일 | 범위와 단위 | 출처 및 처리 |
 | --- | --- | --- |
-| [monthly_price_returns.csv](data/monthly_price_returns.csv) | 1998-01~2025-12, 336개월. 코스피·코스닥 가격수익률은 소수 단위. | DataGuide의 [일별 종가지수 원본](../../data/original/dataguide/kospi_kosdaq_daily_price.xlsx)에서 각 달 마지막 거래일의 종가를 전월 마지막 거래일 종가로 나누고 1을 뺐다. 일별 원본과 종목 파일은 참조 위치에서 관리한다. |
-| [kosis_kospi_valuation.csv](data/kosis_kospi_valuation.csv), [kosis_kosdaq_valuation.csv](data/kosis_kosdaq_valuation.csv) | 2004-01~2025-12. `per`, `pbr`은 배수이고 `dy_pct`는 %. 초기 결측은 빈 필드. | 한국거래소 작성·KOSIS 제공. 코스피 표 S0032·S0033·S0034, 코스닥 표 S0072·S0073·S0074. 공개 가능 시점에 여유를 두기 위해 한 달 늦춰 투입했다. |
-| [dart_preliminary_monthly_counts.csv](data/dart_preliminary_monthly_counts.csv) | 2008~2012년 월별 건수, 총 6,871 기업·달력분기. | DART 잠정실적 공정공시에서 정정을 제외하고 코스피·코스닥 기업별 달력 분기의 첫 해당 공시만 집계했다. 코스피와 코스닥을 합산하고 기업별 가중치는 동일하다. |
-| KIMCHI 월간 팩터 원본 | 시가총액 가중 CSV. 2013-01~2025-12에 필요한 일곱 계열이 모두 있다. 수익률은 소수 단위. | KIMCHI Data Library에서 다운로드. 원본은 `generated/kimchi/`에 저장하며 [다운로드 기록과 SHA-256](results/kimchi_source_manifest.csv)을 제공한다. |
+| [monthly_price_returns.csv](data/monthly_price_returns.csv) | 1998-01–2025-12, 336개월. 코스피·코스닥 가격수익률은 소수 단위. | DataGuide의 [일별 종가지수 원본](../../data/original/dataguide/kospi_kosdaq_daily_price.xlsx)에서 각 달 마지막 거래일의 종가를 전월 마지막 거래일 종가로 나누고 1을 뺐다. 일별 원본과 종목 파일은 참조 위치에서 관리한다. |
+| [kosis_kospi_valuation.csv](data/kosis_kospi_valuation.csv), [kosis_kosdaq_valuation.csv](data/kosis_kosdaq_valuation.csv) | 2004-01–2025-12. `per`, `pbr`은 배수이고 `dy_pct`는 %. 초기 결측은 빈 필드. | 한국거래소 작성·KOSIS 제공. 코스피 표 S0032·S0033·S0034, 코스닥 표 S0072·S0073·S0074. 공개 가능 시점에 여유를 두기 위해 한 달 늦춰 투입했다. |
+| [dart_preliminary_monthly_counts.csv](data/dart_preliminary_monthly_counts.csv) | 2008–2012년 월별 건수, 총 6,871 기업·달력분기. | DART 잠정실적 공정공시에서 정정을 제외하고 코스피·코스닥 기업별 달력 분기의 첫 해당 공시만 집계했다. 코스피와 코스닥을 합산하고 기업별 가중치는 동일하다. |
+| KIMCHI 월간 팩터 원본 | 시가총액 가중 CSV. 2013-01–2025-12에 필요한 일곱 계열이 모두 있다. 수익률은 소수 단위. | KIMCHI Data Library에서 다운로드. 원본은 `generated/kimchi/`에 저장하며 [다운로드 기록과 SHA-256](results/kimchi_source_manifest.csv)을 제공한다. |
 | 미국 원본 입력과 저자 기대 출력 | Harvard Dataverse v1.0. | 실행 시 공식 배포처에서 내려받고 SHA-256을 확인한다. 한국 실험에서는 미국 신호 비교에만 미국 월별 입력 `strategy.tab`을 사용한다. |
 
 [코스피 가치평가](https://kosis.kr/statHtml/statHtml.do?orgId=343&tblId=DT_343_2010_S0033) · [코스닥 가치평가](https://kosis.kr/statHtml/statHtml.do?orgId=343&tblId=DT_343_2010_S0073) · [DART 공시통합검색](https://dart.fss.or.kr/dsab007/main.do) · [미국 재현 패키지](https://doi.org/10.7910/DVN/AFOM9J)
@@ -47,4 +47,4 @@ UTF-8 CSV, 한 줄 헤더, 쉼표 구분, 소수점 점, 결측은 빈 필드로
 | `stocks_monthly.csv` · `security_id,month` | `security_id,issuer_id,month,market_id,security_type,total_return,market_cap_krw,listed_from,listed_through` | 팩터 또는 통합지수 자체 계산 시 요청. DataGuide/KRX에서 당시 상장된 보통주 전체의 월 총수익률, 시총, 상장 이력을 받는다. 상장폐지 종목과 마지막 회수 가치/상폐 수익률까지 포함하고, 제공되지 않는 상폐 수익률은 결측으로 기록한다. |
 | `fundamentals.csv` · `issuer_id,fiscal_period_end,available_at` | `issuer_id,fiscal_period_end,available_at,book_equity_krw,total_assets_krw,revenue_krw,cogs_krw,sga_krw,interest_expense_krw` | 팩터 자체 계산 시 요청. DataGuide 또는 OpenDART에서 연간 연결 기준 자본, 자산, 수익성 입력 및 발표일을 받는다. 포트폴리오 형성일에 공개된 버전만 사용. 이전 두 회계연도 자산이 필요한 만큼 1996·1997년 자료도 가능한 범위에서 요청. |
 
-시장 총수익률로 표 2 및 표 4의 방법 1·2·3·5·6을 계산할 수 있다. 표 A3의 팩터 회귀는 시장과 팩터 파일, 한국 공시 달력 검증은 공시 파일, 표 4의 가치평가 기준까지 대조하려면 가치평가 파일을 추가한다. 팩터 자료를 받으면 산출 방법과 커버리지를 함께 확인한다. 직접 구성할 때는 한국 유니버스 내부에서 FF의 연간 2×3 규모·가치/수익성/투자 포트폴리오와 월간 2×3 규모·모멘텀을 적용한다. 모멘텀은 보유월 기준 \(t-12\)~\(t-2\)의 누적 수익률을 쓴다. [OpenDART 가이드](https://opendart.fss.or.kr/guide/main.do?apiGrpCd=DS001) · [ECOS](https://ecos.bok.or.kr/) · [Fama–French 자료 및 명세](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html)
+시장 총수익률로 표 2 및 표 4의 방법 1·2·3·5·6을 계산할 수 있다. 표 A3의 팩터 회귀는 시장과 팩터 파일, 한국 공시 달력 검증은 공시 파일, 표 4의 가치평가 기준까지 대조하려면 가치평가 파일을 추가한다. 팩터 자료를 받으면 산출 방법과 커버리지를 함께 확인한다. 직접 구성할 때는 한국 유니버스 내부에서 FF의 연간 2×3 규모·가치/수익성/투자 포트폴리오와 월간 2×3 규모·모멘텀을 적용한다. 모멘텀은 보유월 기준 \(t-12\)–\(t-2\)의 누적 수익률을 쓴다. [OpenDART 가이드](https://opendart.fss.or.kr/guide/main.do?apiGrpCd=DS001) · [ECOS](https://ecos.bok.or.kr/) · [Fama–French 자료 및 명세](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html)
