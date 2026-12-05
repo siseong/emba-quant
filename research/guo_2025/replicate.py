@@ -32,9 +32,10 @@ FILES = {
 TABLE4_EXPECTED = [0.49, 3.72, 3.60, 3.68, 3.97, 3.77, 3.82, 4.30]
 
 
-def prepare_inputs(directory):
+def prepare_inputs(directory, filenames=FILES):
     directory.mkdir(parents=True, exist_ok=True)
-    for filename, (remote_id, checksum) in FILES.items():
+    for filename in filenames:
+        remote_id, checksum = FILES[filename]
         path = directory / filename
         if path.is_file():
             with path.open("rb") as source:
