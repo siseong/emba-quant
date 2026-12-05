@@ -122,7 +122,7 @@ def valuation_forecast(ratios, forecast_index):
     return ((dp + growth) + (ep * payout + growth) + roe * (1 + payout * (bm - 1))) / 36
 
 
-def compare_table4(market, returns, ratios):
+def compare_table4(market, returns, ratios, windows=TABLE4_WINDOWS):
     forecast = guo.forecasts(returns)
     methods = pd.DataFrame({method: forecast[column] for method, column in PRICE_METHODS.items()})
     methods[0] = valuation_forecast(ratios, forecast.index)
@@ -136,7 +136,7 @@ def compare_table4(market, returns, ratios):
     comparison.index = comparison.index + 1
     comparison.index.name = "holding_month"
     rows = []
-    for label, (start, end) in TABLE4_WINDOWS.items():
+    for label, (start, end) in windows.items():
         expected = pd.period_range(start, end, freq="M")
         for panel, columns in (("all_available_months", available), ("price_methods_full", list(PRICE_METHODS))):
             sample = comparison.loc[start:end, [*columns, "actual", "baseline"]].dropna()
