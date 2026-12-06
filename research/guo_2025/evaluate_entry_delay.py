@@ -1,4 +1,4 @@
-"""Sweep quarter-opening-month entry delays on the KOSPI total-return index."""
+"""Compare entry delays on KOSPI and transfer its 19-day rule to KOSDAQ."""
 import argparse
 from pathlib import Path
 
@@ -14,13 +14,14 @@ from replicate_total_return import CALIBRATION, calibrated_weights, portfolio_ri
 
 TRAINING_MONTHS = pd.period_range(CALIBRATION.start, CALIBRATION.stop, freq="M")
 MONTHS = TRAINING_MONTHS.append(HOLDING_MONTHS)
+EVALUATION_WINDOW = "2019–2025 evaluation"
 
 
-def holding_returns(daily_path, monthly_path):
-    daily = pd.read_csv(daily_path, parse_dates=["trade_date"]).set_index("trade_date")["KOSPI"]
+def holding_returns(daily_path, monthly_path, market="KOSPI"):
+    daily = pd.read_csv(daily_path, parse_dates=["trade_date"]).set_index("trade_date")[market]
     if (not daily.index.is_monotonic_increasing or not daily.index.is_unique
             or not np.isfinite(daily).all() or (daily <= 0).any()):
-        raise ValueError("Invalid daily KOSPI total-return index history")
+        raise ValueError(f"Invalid daily {market} total-return index history")
     monthly = read_monthly(monthly_path)
     frame = daily.rename("close").to_frame()
     frame["trade_date"] = frame.index
@@ -31,7 +32,7 @@ def holding_returns(daily_path, monthly_path):
         pd.to_datetime(monthly["month_end_trade_date"])
     ).all():
         raise ValueError("Daily and monthly KRX trading dates differ")
-    np.testing.assert_allclose(month_ends["close"], monthly["KOSPI"], rtol=0, atol=1e-10)
+    np.testing.assert_allclose(month_ends["close"], monthly[market], rtol=0, atol=1e-10)
 
     frame["days_waited"] = grouped.cumcount() + 1
     entry = frame.pivot(index="month", columns="days_waited", values="close")
@@ -52,10 +53,9 @@ def entry_candidates(market_returns, after_entry):
     return candidates, last_day
 
 
-def compare(candidates, weights, factors, last_day):
+def compare(candidates, weights, factors, last_day, samples):
     baseline = candidates[0] * weights
     rows = []
-    samples = {"2015–2018 selection": TRAINING_MONTHS, "2019–2025 evaluation": HOLDING_MONTHS}
     for window, dates in samples.items():
         controls = factors.loc[dates]
         for delay, market_return in candidates.items():
@@ -74,16 +74,20 @@ def compare(candidates, weights, factors, last_day):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--daily-levels", type=Path, default=ROOT / "generated/sources/krx_kospi_total_return_daily.csv")
+    parser.add_argument("--market", choices=["KOSPI", "KOSDAQ"], default="KOSPI")
+    parser.add_argument("--daily-levels", type=Path)
     parser.add_argument("--monthly-levels", type=Path, default=ROOT / "generated/sources/krx_total_return_month_end.csv")
     parser.add_argument("--factor-dir", type=Path, default=ROOT / "generated/kimchi")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "generated/entry_delay")
     args = parser.parse_args()
 
-    market_returns, after_entry = holding_returns(args.daily_levels, args.monthly_levels)
+    market = args.market
+    default_filename = "krx_kospi_total_return_daily.csv" if market == "KOSPI" else "krx_total_return_daily.csv"
+    daily_path = args.daily_levels or ROOT / "generated/sources" / default_filename
+    market_returns, after_entry = holding_returns(daily_path, args.monthly_levels, market)
     forecast = guo.forecasts(market_returns)
     forecast.index += 1
-    price_returns = read_monthly(DATA / "monthly_price_returns.csv")["KOSPI"]
+    price_returns = read_monthly(DATA / "monthly_price_returns.csv")[market]
     weights, _ = calibrated_weights(
         forecast["pooled_component"], forecast["next_return"], price_returns.loc[CALIBRATION].std()
     )
@@ -94,25 +98,36 @@ def main():
         raise ValueError("Missing calibration or evaluation weights or factors")
 
     candidates, last_day = entry_candidates(market_returns, after_entry)
-    grid = compare(candidates, weights, factors, last_day)
-    training, evaluation = [panel for _, panel in grid.groupby("window", sort=False)]
-    training_pick = int(training.loc[training["alpha_monthly"].idxmax(), "delay_trading_days"])
-    evaluation_pick = int(evaluation.loc[evaluation["alpha_monthly"].idxmax(), "delay_trading_days"])
+    samples = {EVALUATION_WINDOW: HOLDING_MONTHS}
+    if market == "KOSPI":
+        samples = {"2015–2018 selection": TRAINING_MONTHS, **samples}
+    else:
+        # Transfer the KOSPI choice intact and evaluate it against the KOSDAQ baseline.
+        candidates = {delay: candidates[delay] for delay in (0, 19)}
+    grid = compare(candidates, weights, factors, last_day, samples)
     original = pd.read_csv(ROOT / "results/korea_alpha_price_vs_total.csv").query(
-        "market == 'KOSPI' and return_kind == 'total_return' and position_rule == 'limit_1x' and model == '5-factor'"
+        "market == @market and return_kind == 'total_return' and position_rule == 'limit_1x' and model == '5-factor'"
     ).iloc[0]
     fields = ["alpha_monthly", "alpha_ci95_low", "alpha_ci95_high"]
+    evaluation = grid[grid["window"].eq(EVALUATION_WINDOW)]
     baseline = evaluation[evaluation["delay_trading_days"].eq(0)].iloc[0]
     np.testing.assert_allclose(baseline[fields].astype(float), original[fields].astype(float), atol=1e-12)
 
-    grid["chosen_on_2015_2018"] = grid["delay_trading_days"].eq(training_pick)
-    grid["highest_in_2019_2025"] = grid["delay_trading_days"].eq(evaluation_pick)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    grid.to_csv(args.output_dir / "korea_entry_delay_grid.csv", index=False)
-    print("Largest quarter-opening month:", last_day, "trading days")
-    print("Training selection:", training_pick, "| Retrospective evaluation selection:", evaluation_pick)
-    print(grid[grid["delay_trading_days"].isin([0, 5, last_day, training_pick, evaluation_pick])]
-          .round(6).to_string(index=False))
+    if market == "KOSDAQ":
+        grid.to_csv(args.output_dir / "korea_entry_delay_kosdaq.csv", index=False)
+        print(grid.round(6).to_string(index=False))
+    else:
+        training = grid[grid["window"].eq("2015–2018 selection")]
+        training_pick = int(training.loc[training["alpha_monthly"].idxmax(), "delay_trading_days"])
+        evaluation_pick = int(evaluation.loc[evaluation["alpha_monthly"].idxmax(), "delay_trading_days"])
+        grid["chosen_on_2015_2018"] = grid["delay_trading_days"].eq(training_pick)
+        grid["highest_in_2019_2025"] = grid["delay_trading_days"].eq(evaluation_pick)
+        grid.to_csv(args.output_dir / "korea_entry_delay_grid.csv", index=False)
+        print("Largest quarter-opening month:", last_day, "trading days")
+        print("Training selection:", training_pick, "| Retrospective evaluation selection:", evaluation_pick)
+        print(grid[grid["delay_trading_days"].isin([0, 5, last_day, training_pick, evaluation_pick])]
+              .round(6).to_string(index=False))
 
 
 if __name__ == "__main__":

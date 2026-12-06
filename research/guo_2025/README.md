@@ -4,9 +4,9 @@
 
 ## 발표 자료
 
-[발표 초안 PDF · v12, 15장](presentation/guo-korea-emba-draft.pdf)
+[발표 초안 PDF · v13, 15장](presentation/guo-korea-emba-draft.pdf)
 
-미국 재현, 한국 시장 적용, 5팩터 알파, 코스피 진입 시점과 예측 신호 개선 실험을 담았습니다.
+미국 재현, 한국 시장 적용, 5팩터 알파, 코스피·코스닥의 진입 시점 비교와 코스피 예측 신호 개선 실험을 담았습니다.
 
 [![발표 슬라이드 1–15쪽 미리보기 · 3열 × 5행](presentation/overview.png)](presentation/overview.png)
 
@@ -64,6 +64,15 @@ KIND에서 코스피 잠정실적 공시 2008–2012년 20개 분기를 수집�
 
 앞선 기간에서 고른 19일 규칙은 이후 84개월에서 낙폭이 작았고, 기준 대비 알파 차이의 95% 신뢰구간은 **−0.56%p에서 +0.69%p**였다. 평가 기간을 보고 고른 1일 규칙의 차이도 신뢰구간에 0을 포함했다. 19일 규칙의 월 알파 자체의 95% 신뢰구간은 **+0.46%에서 +2.15%**다. 시점 선택의 효과는 지수 종가로 가정한 비용 차감 전 결과다.
 
+코스닥은 코스피의 2015–2018년 구간에서 고른 **19거래일을 그대로** 적용했다. 코스닥 자체의 월말 신호와 배율을 사용하고, 같은 84개월·배당 포함 수익률·최대 ±1배·공통 한국 5팩터 기준으로 비교했다. [코스닥 상세 결과](results/korea_entry_delay_kosdaq.csv)
+
+| 코스닥 진입 규칙 | 월 알파(5팩터 고려 후) | 월 알파 95% 신뢰구간 | 월말 기준 최대 낙폭 |
+| --- | ---: | ---: | ---: |
+| 0일 · 기준 | +1.13% | −0.04%에서 +2.29% | −29.50% |
+| 19일 · 코스피 규칙 적용 | +1.17% | +0.25%에서 +2.10% | −22.45% |
+
+코스닥의 19일 규칙은 월말 최대 낙폭을 7.05%p 줄였다. 기준 대비 월 알파 차이는 **+0.05%p**였으며, 차이의 95% 신뢰구간은 **−0.63%p에서 +0.72%p**였다.
+
 #### 코스피 예측 신호 개선
 
 두 후보 모두 논문의 분기 첫 달 방향 반전과 확장 표본 회귀를 적용했다. 예측 신호는 월말에 계산하고, 매매는 다음 달에 평가했다. 기존 신호와 두 후보 모두 2015–2018년 가격지수 변동성을 공통 목표로 각 배율을 정하고 ±1배로 제한했다.
@@ -99,9 +108,10 @@ python research/guo_2025/sources/build_disclosure_cap_calendar.py \
 source_dir=research/guo_2025/generated/sources
 python research/guo_2025/sources/collect_krx_total_return.py \
   --output "$source_dir/krx_total_return_month_end.csv" \
-  --daily-output "$source_dir/krx_kospi_total_return_daily.csv"
-python research/guo_2025/evaluate_entry_delay.py
-python research/guo_2025/evaluate_signal_improvements.py
+  --daily-output "$source_dir/krx_total_return_daily.csv"
+python research/guo_2025/evaluate_entry_delay.py --daily-levels "$source_dir/krx_total_return_daily.csv"
+python research/guo_2025/evaluate_entry_delay.py --market KOSDAQ
+python research/guo_2025/evaluate_signal_improvements.py --daily-levels "$source_dir/krx_total_return_daily.csv"
 ```
 
 기본 실행은 코스피 비교와 2×3 결과를 만든다. 시총 자료가 보강되면 `evaluate_korea_improvements.py --cap-calendar`에 월별 매칭 결과를 전달해 달력 비교를 추가한다. 프로그램이 20개 학습 분기와 월별 매칭률을 확인한다. 결과 CSV의 수익률과 비율은 소수 단위다.
