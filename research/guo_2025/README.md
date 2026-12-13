@@ -4,6 +4,8 @@
 
 ## 발표 자료
 
+[발표용 인터랙티브 HTML · 21장](presentation/guo-korea-interactive.html) · 파일을 내려받아 브라우저에서 열고 방향키로 이동
+
 [발표 초안 PDF · v13, 15장](presentation/guo-korea-emba-draft.pdf)
 
 미국 재현, 한국 시장 적용, 5팩터 알파, 코스피·코스닥의 진입 시점 비교와 코스피 예측 신호 개선 실험을 담았습니다.
